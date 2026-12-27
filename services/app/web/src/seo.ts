@@ -34,6 +34,9 @@ export interface PageMeta {
 	lang?: Lang;
 	/** The same page in each language that has it, as paths (see translationsOf). It adds hreflang links. */
 	translations?: Partial<Record<Lang, string>>;
+	/** Only the labels are translated and the content stays English, so search engines get the English page alone:
+	 * it is the canonical of every language and there are no hreflang links. The language menu still works. */
+	englishContent?: boolean;
 }
 
 /** `base` is the site address without the trailing slash: https://example.com, or …/api/web behind Flisk's proxy. */
@@ -45,24 +48,26 @@ export function head(base: string, page: PageMeta): string {
 		page.path === pagePath(lang, "")
 			? page.title
 			: `${page.title} · ${SITE.name}`;
-	const alternates = Object.entries(page.translations ?? {}).flatMap(
-		([code, path]) => {
-			const info = LANGS.find((l) => l.code === code);
-			return info && path !== undefined
-				? [
-						`<link rel="alternate" hreflang="${info.html}" href="${esc(`${base}/${path}`)}">`,
-					]
-				: [];
-		},
-	);
-	const english = page.translations?.en;
+	const translations = page.englishContent ? {} : (page.translations ?? {});
+	const canonical = page.englishContent
+		? `${base}/${page.translations?.en ?? page.path}`
+		: url;
+	const alternates = Object.entries(translations).flatMap(([code, path]) => {
+		const info = LANGS.find((l) => l.code === code);
+		return info && path !== undefined
+			? [
+					`<link rel="alternate" hreflang="${info.html}" href="${esc(`${base}/${path}`)}">`,
+				]
+			: [];
+	});
+	const english = translations.en;
 	const root = new URL(`${base}/`).pathname.replace(/\/$/, "");
 	const tags = [
 		'<meta charset="utf-8">',
 		'<meta name="viewport" content="width=device-width,initial-scale=1">',
 		`<title>${esc(title)}</title>`,
 		`<meta name="description" content="${esc(page.description)}">`,
-		`<link rel="canonical" href="${esc(url)}">`,
+		`<link rel="canonical" href="${esc(canonical)}">`,
 		...alternates,
 		english !== undefined
 			? `<link rel="alternate" hreflang="x-default" href="${esc(`${base}/${english}`)}">`

@@ -459,6 +459,7 @@ export function listingPage(base: string, e: Entry, lang: Lang = "en"): string {
 			crumbs: [{ name: e.name, path }],
 			lang,
 			translations: translationsOf(`listing/${e.id}`),
+			englishContent: true,
 		},
 		`<section class="detail" style="${color(e.group === "Agent skills" ? e.category : e.group)}">${sym(e)}<div><p class="eyebrow">${esc(kindName(t, e.kind))} · ${esc(e.category)}</p><h1>${esc(e.name)}</h1><p class="lede">${esc(e.tagline)}</p><p class="note">${esc(whatIs(e, lang))}</p><p><a class="cta" href="${esc(e.url)}" rel="noopener">${esc(t.openName(e.name))}</a>${e.repo ? ` <a class="cta alt" href="https://github.com/${esc(e.repo)}" rel="noopener">GitHub</a>` : ""}</p></div></section>
 <p style="max-width:46rem">${esc(e.description)}</p>

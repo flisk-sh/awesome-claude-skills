@@ -18,7 +18,6 @@ const SHARED = [
 	["", "/"],
 	["about", "/about"],
 	["publish", "/publish"],
-	["listing/readme-score", "/listing/readme-score"],
 ] as const;
 const TRANSLATIONS = LANGS.filter((l) => l.prefix);
 
@@ -115,6 +114,15 @@ describe.each(TRANSLATIONS)("$html pages", (l) => {
 					`href="/${pagePath(x.code, path)}" hreflang="${x.html}" lang="${x.html}">${x.label}</a>`,
 				);
 		});
+	});
+
+	it("give search engines only the English listing, and keep the language menu", async () => {
+		const { html } = await get(`/${l.prefix}/listing/readme-score`);
+		expect(attr(html, /<link rel="canonical" href="([^"]+)"/)).toBe(
+			"https://tool.test/listing/readme-score",
+		);
+		expect(html).not.toContain('<link rel="alternate" hreflang=');
+		expect(html).toContain('href="/listing/readme-score" hreflang="en"');
 	});
 
 	it("has JSON-LD in the page language, with a FAQ in that language on /about", async () => {

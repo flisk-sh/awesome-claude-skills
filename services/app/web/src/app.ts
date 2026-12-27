@@ -351,14 +351,11 @@ export function createApp(options: AppOptions = {}) {
 			"skills",
 			"ask",
 			"portfolio",
-		];
-		// These exist in every language, so each is listed once per language with its alternates.
-		const translated = [
-			"",
-			"about",
-			"publish",
+			// A listing's text is English in every language, so only the English address is listed.
 			...ENTRIES.map((e) => `listing/${e.id}`),
 		];
+		// These are written in every language, so each is listed once per language with its alternates.
+		const translated = ["", "about", "publish"];
 		return c.body(sitemapXml(baseOf(c), paths, lastmod, translated), 200, {
 			"content-type": "application/xml; charset=utf-8",
 			...seoHeaders,
