@@ -14,6 +14,7 @@ import {
 } from "./guard";
 import { LANGS, langOfPath } from "./i18n";
 import { handleMcp } from "./mcp";
+import openapi from "./openapi.json";
 import {
 	aboutPage,
 	homePage,
@@ -378,6 +379,11 @@ export function createApp(options: AppOptions = {}) {
 					note: "search the catalog as JSON: ?q=, kind=, group=, mcp=1, page=",
 				},
 				{
+					name: "Description of the API",
+					path: "api/openapi.json",
+					note: "OpenAPI 3.1, every call with its answers",
+				},
+				{
 					name: "MCP server",
 					path: "mcp",
 					note: "Streamable HTTP, tools search_store and get_listing",
@@ -431,6 +437,14 @@ export function createApp(options: AppOptions = {}) {
 				})
 			: undefined;
 	};
+	// The zone checks for bots everywhere except under /api, so a program reads the second address.
+	for (const path of ["/openapi.json", "/api/openapi.json"])
+		app.get(path, (c) =>
+			c.json(openapi, 200, {
+				"access-control-allow-origin": "*",
+				"cache-control": "public, max-age=3600",
+			}),
+		);
 	app.get("/api/tools", (c) => {
 		const blocked = tooMany(c);
 		if (blocked) return blocked;

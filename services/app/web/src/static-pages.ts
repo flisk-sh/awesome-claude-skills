@@ -17,7 +17,13 @@ import { ICONS } from "./seo";
 export const HOME_PATH = "/home";
 
 const SCRIPTS = ["/signin.js", "/publish.js", "/portfolio.js"];
-const CRAWLER_FILES = ["/robots.txt", "/sitemap.xml", "/llms.txt"];
+const DESCRIPTIONS = ["/openapi.json", "/api/openapi.json"];
+const CRAWLER_FILES = [
+	"/robots.txt",
+	"/sitemap.xml",
+	"/llms.txt",
+	...DESCRIPTIONS,
+];
 const ICON_FILES = Object.values(ICONS).map((name) => `/${name}`);
 
 export function staticPaths(): string[] {
@@ -69,6 +75,9 @@ export function headersFile(): string {
 		rule("/*", securityHeaders()),
 		...cache([HOME_PATH, "/rate", ...pages, ...SCRIPTS], 300),
 		...cache(CRAWLER_FILES, 3600),
+		...DESCRIPTIONS.map((path) =>
+			rule(path, { "access-control-allow-origin": "*" }),
+		),
 		...cache(ICON_FILES, 604800),
 	].join("\n\n")}\n`;
 }
