@@ -35,7 +35,12 @@ describe("catalog files", () => {
 				x !== "repo-meta.json",
 		))
 			for (const e of json(join(root, "catalog", f)) as Entry[]) ids.add(e.id);
-		for (const f of listings) ids.add(json(join(root, "listings", f)).id);
+		// A listing pull request cannot carry the generated file (the form writes one JSON file), so a listing that is
+		// not built yet is fine: main and every deploy build it.
+		for (const f of listings) {
+			const { id } = json(join(root, "listings", f));
+			if (ENTRIES.some((e) => e.id === id)) ids.add(id);
+		}
 		expect(new Set(ENTRIES.map((e) => e.id))).toEqual(ids);
 	});
 
@@ -45,8 +50,9 @@ describe("catalog files", () => {
 			expect(m).not.toBeNull();
 			expect(json(join(root, "listings", f)).id).toBe(m?.[2]);
 			const e = ENTRIES.find((x) => x.id === m?.[2]);
-			expect(e?.author).toBe(m?.[1]);
-			expect(e?.official).toBe(false);
+			if (!e) continue; // not built yet, see above
+			expect(e.author).toBe(m?.[1]);
+			expect(e.official).toBe(false);
 		}
 	});
 

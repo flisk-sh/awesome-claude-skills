@@ -144,7 +144,7 @@ form.addEventListener("submit", (ev) => {
   if (mcpUrl) entry.mcp = { transport: "http", url: mcpUrl };
   else if (mcpCmd) entry.mcp = { transport: "stdio", command: mcpCmd };
   const json = JSON.stringify(entry, null, 2) + "\\n";
-  const target = form.dataset.repo + "/new/main/listings?filename=" + encodeURIComponent("listings/" + login + "--" + entry.id + ".json") + "&value=" + encodeURIComponent(json);
+  const target = form.dataset.repo + "/new/main?filename=" + encodeURIComponent("listings/" + login + "--" + entry.id + ".json") + "&value=" + encodeURIComponent(json);
   location.href = target;
 });
 })();
