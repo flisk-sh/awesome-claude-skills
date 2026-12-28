@@ -151,6 +151,7 @@
 	"factBy": "作者",
 	"factStars": "GitHub 星标",
 	"factStarsRepo": "GitHub 星标(整个仓库)",
+	"factStarsWeek": "本周新增星标",
 	"factLicense": "许可证",
 	"glance": "概览",
 	"gMaturity": "成熟度",

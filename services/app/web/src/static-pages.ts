@@ -9,6 +9,7 @@ import { ENTRIES } from "./catalog";
 import { securityHeaders } from "./guard";
 import { LANGS, pagePath } from "./i18n";
 import { ICONS } from "./seo";
+import type { Trends } from "./trends";
 
 /**
  * The plain home page. `/` itself cannot be a file, because `/?q=docker` is the search. A rewrite rule on the zone sends
@@ -45,8 +46,9 @@ export function staticPaths(): string[] {
 /** File name (no leading slash) to body, answered by the same app the Worker runs, so a file cannot drift from it. */
 export async function* staticFiles(
 	publicUrl: string,
+	trend?: Trends,
 ): AsyncGenerator<[string, Uint8Array]> {
-	const app = createApp({ publicUrl });
+	const app = createApp({ publicUrl, trend });
 	for (const path of staticPaths()) {
 		const res = await app.request(new URL(path, publicUrl).href);
 		if (res.status !== 200) throw new Error(`${path} answered ${res.status}`);

@@ -27,6 +27,7 @@ import { jumpLinks } from "./jump";
 import { esc, faqJsonLd, head, type PageMeta } from "./seo";
 import { SITE } from "./site";
 import { STYLE } from "./styles";
+import type { Trend } from "./trends";
 import { ageOf, DATA_FETCHED, DX, PARITY, RINGS as RING_DEFS } from "./views";
 
 export type View =
@@ -432,7 +433,12 @@ function glance(e: Entry, lang: Lang = "en"): string {
 ${met.length ? `<p class="note">${t.easyBecause} ${met.map((c) => (c?.id === "offline" ? `${esc(t.checks.offline)} (${esc((c.help ?? "").replace(/\.$/, "").toLowerCase())})` : esc(c?.label ?? ""))).join(" · ")}</p>` : ""}${big.length ? `<p class="note">${t.bigBecause} ${big.map((c) => esc(c?.label ?? "")).join(" · ")}</p>` : ""}<p class="note">${t.roadmapNote(DATA_FETCHED ? esc(DATA_FETCHED) : "")}${e.evidence ? ` <a href="${esc(e.evidence)}" rel="noopener">${t.evidence}</a>.` : ""}</p>`;
 }
 
-export function listingPage(base: string, e: Entry, lang: Lang = "en"): string {
+export function listingPage(
+	base: string,
+	e: Entry,
+	lang: Lang = "en",
+	trend?: Trend,
+): string {
 	const t = dict(lang);
 	const root = rootOf(base);
 	const lroot = langRoot(root, lang);
@@ -467,7 +473,7 @@ ${e.kind === "skill" ? skillInstall(e, lang) : ""}
 ${e.install ? `<h2>${t.typicalInstall}</h2><pre>${esc(e.install)}</pre><p class="note">${t.typicalInstallNote}</p>` : ""}
 ${sameName.length ? `<h2>${t.sameNameTitle}</h2><p class="note">${t.sameNameNote(sameName.length + 1, esc(e.name))}</p><ul class="verdict">${sameName.map((x) => `<li><a href="${lroot}/listing/${x.id}">${esc(x.repo ?? x.id)}</a>${x.stars ? ` <span class="note">★ ${stars(x.stars)} ${t.wholeRepo}</span>` : ""}: ${esc(x.tagline)}</li>`).join("")}</ul>` : ""}
 ${e.mcp ? mcpPanel(e, lang) : ""}
-<dl class="facts"><dt>${t.factType}</dt><dd>${esc(kindName(t, e.kind))}</dd><dt>${t.factGroup}</dt><dd><a href="${esc(homeHref(lroot, { group: e.group }, lang))}">${esc(e.group)}</a></dd><dt>${t.factCategory}</dt><dd><a href="${esc(homeHref(lroot, { category: e.category }, lang))}">${esc(e.category)}</a></dd>${e.author ? `<dt>${t.factBy}</dt><dd><a href="https://github.com/${esc(e.author)}" rel="noopener">@${esc(e.author)}</a>${e.official ? " (Flisk)" : ""}</dd>` : ""}${e.stars ? `<dt>${e.kind === "skill" ? t.factStarsRepo : t.factStars}</dt><dd>${e.stars.toLocaleString("en-US")}${e.repo ? ` <span class="note">(${esc(e.repo)})</span>` : ""}</dd>` : ""}${e.license ? `<dt>${t.factLicense}</dt><dd>${esc(e.license)}</dd>` : ""}</dl>
+<dl class="facts"><dt>${t.factType}</dt><dd>${esc(kindName(t, e.kind))}</dd><dt>${t.factGroup}</dt><dd><a href="${esc(homeHref(lroot, { group: e.group }, lang))}">${esc(e.group)}</a></dd><dt>${t.factCategory}</dt><dd><a href="${esc(homeHref(lroot, { category: e.category }, lang))}">${esc(e.category)}</a></dd>${e.author ? `<dt>${t.factBy}</dt><dd><a href="https://github.com/${esc(e.author)}" rel="noopener">@${esc(e.author)}</a>${e.official ? " (Flisk)" : ""}</dd>` : ""}${e.stars ? `<dt>${e.kind === "skill" ? t.factStarsRepo : t.factStars}</dt><dd>${e.stars.toLocaleString("en-US")}${e.repo ? ` <span class="note">(${esc(e.repo)})</span>` : ""}</dd>` : ""}${trend ? `<dt>${t.factStarsWeek}</dt><dd>+${trend.gain.toLocaleString("en-US")} <span class="note">(<a href="${esc(trend.page)}">Flisk Ranker</a>)</span></dd>` : ""}${e.license ? `<dt>${t.factLicense}</dt><dd>${esc(e.license)}</dd>` : ""}</dl>
 ${glance(e, lang)}
 ${similar.length >= 1 && e.ring ? `<p><a class="cta alt" href="${root}/ask?q=${encodeURIComponent([e.name, ...similar.map((s) => s.name)].join(" vs "))}">${t.compareWith(similar.map((s) => esc(s.name)).join(` ${t.and} `))}</a></p>` : ""}
 ${related.length ? `<h2>${t.moreIn(esc(e.group))}</h2><ul class="grid">${related.map((x) => card(lroot, x, undefined, lang)).join("")}</ul>` : ""}

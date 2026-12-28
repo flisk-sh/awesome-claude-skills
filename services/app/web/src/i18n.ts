@@ -195,6 +195,7 @@ export interface Dict {
 	factBy: string;
 	factStars: string;
 	factStarsRepo: string;
+	factStarsWeek: string;
 	factLicense: string;
 	glance: string;
 	gMaturity: string;

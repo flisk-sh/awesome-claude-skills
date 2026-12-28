@@ -7,6 +7,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Listing pages carry the week's GitHub stars from Ranker, read when they are built (src/trends.ts).
+  schedule:
+    - cron: "41 4 * * *"
   repository_dispatch:
     types: [deploy-token-rotated]
 

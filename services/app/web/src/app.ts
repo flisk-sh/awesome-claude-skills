@@ -2,7 +2,7 @@
 // opens a pull request. Everything else is the site around it: SEO files, icons, the catalog API and MCP.
 import { Hono } from "hono";
 import { ASSETS } from "./assets.generated";
-import { ENTRIES, findEntry, KINDS, search } from "./catalog";
+import { ENTRIES, type Entry, findEntry, KINDS, search } from "./catalog";
 import { PORTFOLIO_JS, PUBLISH_JS, SIGNIN_JS } from "./client";
 import { hasAppCookie, SEO_CACHE_CONTROL } from "./edge-cache";
 import {
@@ -37,6 +37,7 @@ import {
 	webManifest,
 } from "./seo";
 import { SITE } from "./site";
+import type { Trends } from "./trends";
 import { issueUrl, readAnswer } from "./umux";
 import {
 	askPage,
@@ -61,6 +62,8 @@ export interface AppOptions {
 	proxy?: ProxyMode;
 	/** API and MCP calls per client per minute. */
 	callsPerMinute?: number;
+	/** A repository's stars gained this week, for its listing page (src/trends.ts). Without it, no number is shown. */
+	trend?: Trends;
 	/** The date sitemap.xml gives as lastmod: when this build started. */
 	builtAt?: Date;
 }
@@ -119,6 +122,10 @@ export function createApp(options: AppOptions = {}) {
 			`${proto}://${host}${/^(\/[\w.-]+)+$/.test(prefix) ? only(prefix, `${HOST_CHARS}/_`) : ""}`,
 		);
 	};
+
+	// A skill shares its repository's stars with the others in it, so it gets no number.
+	const trendOf = (e: Entry) =>
+		e.kind !== "skill" && e.repo ? options.trend?.(e.repo) : undefined;
 
 	const limited = (c: { req: { raw: Request }; env: unknown }) => {
 		const env = c.env as
@@ -261,7 +268,7 @@ export function createApp(options: AppOptions = {}) {
 		app.get(`/${l.prefix}/listing/:id`, (c) => {
 			const entry = findEntry(c.req.param("id"));
 			if (!entry) return c.html(notFoundPage(baseOf(c), l.code), 404);
-			return c.html(listingPage(baseOf(c), entry, l.code));
+			return c.html(listingPage(baseOf(c), entry, l.code, trendOf(entry)));
 		});
 	}
 	app.get("/lab", (c) => c.html(labPage(baseOf(c), c.req.query("kind"))));
@@ -326,7 +333,7 @@ export function createApp(options: AppOptions = {}) {
 	app.get("/listing/:id", (c) => {
 		const entry = findEntry(c.req.param("id"));
 		if (!entry) return c.html(notFoundPage(baseOf(c)), 404);
-		return c.html(listingPage(baseOf(c), entry));
+		return c.html(listingPage(baseOf(c), entry, "en", trendOf(entry)));
 	});
 	for (const [path, body] of [
 		["/signin.js", SIGNIN_JS],

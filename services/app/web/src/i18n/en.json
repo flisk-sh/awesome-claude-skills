@@ -127,6 +127,7 @@
 	"factBy": "By",
 	"factStars": "GitHub stars",
 	"factStarsRepo": "GitHub stars (whole repo)",
+	"factStarsWeek": "Stars this week",
 	"factLicense": "License",
 	"glance": "At a glance",
 	"gMaturity": "Maturity",
