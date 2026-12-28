@@ -45,6 +45,11 @@ const HANDLE = /^[a-z0-9](?:[a-z0-9-]{0,38})$/;
 const TEXT = ${TEXT};
 const S = TEXT[document.documentElement.lang] || TEXT.en;
 window.toolsText = S;
+// Counted by Flisk Analytics: a person copied from a block of commands.
+document.addEventListener("copy", (e) => {
+  const at = e.target && (e.target.closest ? e.target : e.target.parentElement);
+  if (at && at.closest("pre") && window.flisk) window.flisk("install_copied");
+});
 function readSession() {
   let token = "";
   const m = /^#gh=(gh1\\.[\\w-]+\\.[\\w-]+)$/.exec(location.hash);
