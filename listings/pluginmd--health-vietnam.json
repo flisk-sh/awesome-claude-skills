@@ -1,0 +1,29 @@
+{
+  "kind": "tool",
+  "id": "health-vietnam",
+  "name": "Health Vietnam",
+  "tagline": "Zero-auth medical MCP (12 read-only tools), 60 browser-private clinical calculators, and 5 SKILL.md skills.",
+  "description": "Free multilingual (15 languages, CC-BY-4.0) health platform and zero-auth Streamable HTTP MCP server for clinical reference and educational workflows (Zero-PHI, no tracking or PII storage). Includes 60 client-side clinical calculators and risk scores (60/60 callable via MCP), 52 evidence-based health quizzes across 28 specialties, 134,700+ Vietnam medical and BHYT facilities, 5 installable SKILL.md clinical/nutrition skills, and public Methodology Centers.",
+  "group": "AI & agents",
+  "category": "Agent tools and MCP",
+  "url": "https://healthvietnam.com/en",
+  "repo": "healthvietnam/healthvietnam.com",
+  "mcp": {
+    "transport": "http",
+    "url": "https://healthvietnam.com/mcp",
+    "tools": [
+      "search_medical_guides",
+      "get_medical_knowledge_graph",
+      "search_medical_hubs",
+      "list_health_topics",
+      "recommend_clinical_tools",
+      "calculate_health_metric",
+      "get_clinical_methodology",
+      "get_health_quiz_methodology",
+      "calculate_vn_salary_benefits",
+      "search_medical_directory",
+      "search_healthcare_jobs",
+      "get_career_knowledge_graph"
+    ]
+  }
+}
