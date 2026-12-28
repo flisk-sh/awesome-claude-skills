@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { ENTRIES } from "../src/catalog";
 import { staticFiles } from "../src/static-pages";
-import { weeklyGains } from "../src/trends";
+import { CATALOG_URL, weeklyGains } from "../src/trends";
 
 const now = Date.parse("2026-12-28T12:00:00Z");
 const page = "https://ranker.flisk.si/p/a-b";
@@ -24,6 +24,10 @@ const catalog = {
 };
 
 describe("trends", () => {
+	test("the catalog is read where a GitHub runner is let in", () => {
+		expect(new URL(CATALOG_URL).host).toBe("raw.githubusercontent.com");
+	});
+
 	test("only an unblocked repository that gained has a number", () => {
 		const week = weeklyGains(catalog, now);
 		expect(week("A/B")).toEqual({ gain: 1200, page });
