@@ -1,4 +1,4 @@
-// Copies the tools and agent skills of flisk-sh/roadmap into catalog/roadmap.json, the way the store lists them.
+// Copies the tools and agent skills of flisk-sh/awesome-devtools into catalog/roadmap.json, the way the store lists them.
 //   bun scripts/import-roadmap.ts ../path/to/roadmap
 // Then `bun run catalog` builds src/catalog.generated.json from catalog/ and listings/.
 import {
@@ -22,7 +22,7 @@ if (only(given, PATH_CHARS) !== given || given.split("/").includes("..")) {
 }
 if (!process.argv[2]) {
 	console.error(
-		"Usage: bun scripts/import-roadmap.ts <path to a flisk-sh/roadmap checkout>",
+		"Usage: bun scripts/import-roadmap.ts <path to a flisk-sh/awesome-devtools checkout>",
 	);
 	process.exit(1);
 }

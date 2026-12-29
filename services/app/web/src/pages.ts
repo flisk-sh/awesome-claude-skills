@@ -497,7 +497,7 @@ export function publishPage(base: string, lang: Lang = "en"): string {
 		},
 		`<div class="prose"><p class="eyebrow">${t.pubEyebrow}</p><h1>${t.pubH1}</h1>
 <p class="lede">${t.pubLede}</p>
-<details open><summary>${t.pubRules}</summary><p class="note">${t.pubRulesBody("https://github.com/flisk-sh/roadmap")}</p></details>
+<details open><summary>${t.pubRules}</summary><p class="note">${t.pubRulesBody("https://github.com/flisk-sh/awesome-devtools")}</p></details>
 <details open><summary>${t.pubFill}</summary><p class="note">${t.pubFillBody}</p><pre>{"kind":"tool","id":"link-checker","name":"Link Checker","tagline":"Find the broken links on a page","description":"Paste a page address and get every broken link on it.","group":"Web","category":"Quality","url":"https://example.com"}</pre></details>
 <ol class="steps">${t.pubSteps}</ol>
 <noscript><p>${t.pubNoscript(esc(SITE.repo))}</p></noscript>

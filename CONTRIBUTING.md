@@ -27,7 +27,7 @@ To add one skill, follow [listings/README.md](listings/README.md). For the rest,
 bun run catalog                                   # rebuild src/catalog.generated.json from catalog/ and listings/
 bun run readme                                    # rebuild README.md from it; never edit README.md by hand
 bun run readme --ranker                           # also ask Flisk Ranker which repositories it follows
-bun scripts/import-roadmap.ts ../path/to/roadmap  # refresh catalog/roadmap.json from a flisk-sh/roadmap checkout
+bun scripts/import-roadmap.ts ../path/to/roadmap  # refresh catalog/roadmap.json from a flisk-sh/awesome-devtools checkout
 bun scripts/fetch-repo-meta.ts                    # refresh repository age and archived status (needs gh)
 ```
 
