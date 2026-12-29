@@ -1,16 +1,16 @@
 name: Bug report
-description: Report a broken page, broken listing or error on tools.flisk.si
+description: Report a broken page, broken listing or error on skills.flisk.si
 labels: [bug]
 body:
   - type: markdown
     attributes:
       value: >-
-        Thanks for taking the time to report an issue with Flisk Tools (tools.flisk.si).
+        Thanks for taking the time to report an issue with Awesome Claude Skills (skills.flisk.si).
   - type: input
     id: url
     attributes:
       label: URL
-      description: The page URL where you observed the issue (e.g. https://tools.flisk.si/?q=...)
+      description: The page URL where you observed the issue (e.g. https://skills.flisk.si/listing/...)
     validations:
       required: false
   - type: textarea

@@ -1,15 +1,12 @@
 name: Deploy
 
-# tools.flisk.si deploys itself on every push to main. The steps are shared: flisk-sh/.github deploy-worker.yml.
+# tools.flisk.si, the API, the MCP server and the redirects of the old pages, deploys itself on every push to main. The steps are shared: flisk-sh/.github deploy-worker.yml.
 # flisk-sh/secrets makes and replaces CLOUDFLARE_API_TOKEN (target flisk-tools-site), and starts this after it stores a new one.
 # Before this, a merge never reached tools.flisk.si: DEPLOY.md said to run wrangler by hand.
 on:
   push:
     branches: [main]
   workflow_dispatch:
-  # Listing pages carry the week's GitHub stars from Ranker, read when they are built (src/trends.ts).
-  schedule:
-    - cron: "41 4 * * *"
   repository_dispatch:
     types: [deploy-token-rotated]
 
@@ -18,16 +15,15 @@ permissions:
 
 jobs:
   deploy:
-    uses: flisk-sh/.github/.github/workflows/deploy-worker.yml@main
+    uses: flisk-sh/.github/.github/workflows/deploy-worker.yml@8d7e828c5abf3dc327157db14339922a4044aca6 # main
     with:
       url: https://tools.flisk.si
       directory: services/app/web
       test: bun test services/app/web/tests
-      # Paths the bot challenge leaves alone (the home page answers a script with a challenge, which checks nothing):
-      # two files and one answer from the Worker.
+      # Paths the bot challenge leaves alone: two files and one answer from the Worker.
       checks: |
         /robots.txt 200 Sitemap
-        /llms.txt 200
+        /api/openapi.json 200 searchTools
         /api/tools 200 citable
     secrets:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

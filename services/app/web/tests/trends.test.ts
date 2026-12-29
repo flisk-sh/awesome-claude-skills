@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
+import { createApp } from "../src/app";
 import { ENTRIES } from "../src/catalog";
-import { staticFiles } from "../src/static-pages";
 import { CATALOG_URL, weeklyGains } from "../src/trends";
 
 const now = Date.parse("2026-12-28T12:00:00Z");
@@ -37,22 +37,21 @@ describe("trends", () => {
 		expect(() => weeklyGains({ version: 2, items: [] }, now)).toThrow();
 	});
 
-	test("the file a visitor gets shows the week's gain in each language, a skill's does not", async () => {
+	test("a listing page shows the week's gain in each language, a skill's does not", async () => {
 		const tool = ENTRIES.find((e) => e.kind === "tool" && e.repo);
 		const skill = ENTRIES.find((e) => e.kind === "skill" && e.repo);
 		if (!tool || !skill) throw new Error("the catalog has both");
-		const want = [
-			`listing/${tool.id}.html`,
-			`pt-br/listing/${tool.id}.html`,
-			`listing/${skill.id}.html`,
-		];
-		const got = new Map<string, string>();
-		for await (const [name, body] of staticFiles(
-			"https://tools.flisk.si/",
-			() => ({ gain: 1200, page }),
-		))
-			if (want.includes(name)) got.set(name, new TextDecoder().decode(body));
-		const [en, pt, s] = want.map((n) => got.get(n) ?? "");
+		const app = createApp({
+			publicUrl: "https://tools.flisk.si/",
+			trend: () => ({ gain: 1200, page }),
+		});
+		const [en, pt, s] = await Promise.all(
+			[
+				`/listing/${tool.id}`,
+				`/pt-br/listing/${tool.id}`,
+				`/listing/${skill.id}`,
+			].map(async (path) => (await app.request(path)).text()),
+		);
 		expect(en).toContain("Stars this week");
 		expect(en).toContain(`href="${page}"`);
 		expect(en).toContain("+1,200");

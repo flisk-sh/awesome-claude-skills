@@ -22,6 +22,8 @@ if (q) {
   q.form.addEventListener('submit', (e) => e.preventDefault());
   q.addEventListener('input', show);
   rising.addEventListener('change', show);
+  // A search in the address, as in an old link of tools.flisk.si: /?q=review
+  q.value = new URLSearchParams(location.search).get('q') ?? '';
   show();
 }
 

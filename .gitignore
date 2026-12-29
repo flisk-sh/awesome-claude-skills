@@ -16,3 +16,4 @@ out/
 services/app/web/public/
 # Written by services/app/web/scripts/skills-site.ts before every deploy
 services/app/skills/dist/
+.wrangler/

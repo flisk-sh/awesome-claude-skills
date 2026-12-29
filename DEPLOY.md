@@ -5,7 +5,7 @@ Merging to `main` deploys it: `.github/workflows/deploy.yml` runs the shared `fl
 deploy or a manual one.
 
 tools.flisk.si is a Cloudflare Worker (`flisk-tools`) running the Hono app in `services/app/web/`. No server, no
-database, no keys.
+database, no keys. It has the API, the MCP server and the redirects.
 
 ```bash
 cd services/app/web && bunx wrangler@4 deploy
@@ -14,31 +14,30 @@ cd services/app/web && bunx wrangler@4 deploy
 `wrangler.toml` holds the settings (`PUBLIC_URL`, `TRUST_PROXY`) and attaches the custom domain `tools.flisk.si`;
 Cloudflare creates the DNS record, so no record named `tools` may exist beforehand.
 
-## Pages served as files
+## The old pages
 
-Workers Free allows 100,000 requests a day for all Workers of the account together. Before every deploy,
-`wrangler.toml`'s `[build]` writes the pages that never depend on the query (listings, about, publish, scripts, icons,
-crawler files) to `services/app/web/public/`. Cloudflare serves those without running the Worker. Search and filter
-pages still run it.
+The pages of tools.flisk.si moved to skills.flisk.si, apps.flisk.si and roadmap.flisk.si
+([ADR 0004](docs/adr/0004-tools-redirects-and-keeps-its-mcp.md)). `wrangler.toml`'s `[build]` writes the redirects to
+`services/app/web/public/_redirects`. Cloudflare answers those, robots.txt, the OpenAPI file and the icons without
+running the Worker, so they cost none of the account's 100,000 free requests a day.
 
-Two rules on the `flisk.si` zone go with this:
+The `flisk.si` zone has a **URL rewrite rule** from before, `tools home page to free file`: `/` with an empty query
+becomes `/home`. Both paths redirect, so the rule does no harm.
 
-- **Redirect rule** `tools http to https`: files skip the Worker, and with it the Worker's own HTTPS redirect.
-- **URL rewrite rule** `tools home page to free file`: `/` with an empty query becomes `/home`, the home page as a file.
-  `/` itself cannot be a file, because `/?q=docker` is the search. Without the rule the Worker answers `/` as before.
+## skills.flisk.si
+
+`services/app/skills` is a second Worker, `flisk-skills-site`, with files only. `.github/workflows/deploy-skills.yml`
+deploys it on every merge, and once a day for the stars of the week.
 
 ## Check it
 
 ```bash
 curl -s https://tools.flisk.si/ready
 curl -s https://tools.flisk.si/robots.txt
+curl -sI https://tools.flisk.si/listing/bun   # 301 to the roadmap
+curl -s https://skills.flisk.si/skills.json
 curl -s 'https://tools.flisk.si/api/tools'
 ```
-
-## Sign-in
-
-Sign-in is **publish.flisk.si** (worker in `flisk-sh/pages`, `services/app/publish`). Add `https://tools.flisk.si` to
-`ALLOWED_ORIGINS` in its `wrangler.toml` and redeploy it.
 
 ## Search engines
 

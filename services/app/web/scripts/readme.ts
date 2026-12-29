@@ -93,7 +93,7 @@ export function render(skills: Skill[], ranked: Ranked): string {
 
 ${ours.length} skills by [Flisk](https://flisk.si), then ${rest.length} from ${repos.length} other repositories.
 
-**[tools.flisk.si](https://tools.flisk.si/?kind=skill)**: search the list · **[Add a skill](${ADD_URL})**
+**[skills.flisk.si](https://skills.flisk.si/)**: search the list · **[Add a skill](${ADD_URL})**
 
 [Start here](#start-here) · [Flisk skills](#flisk-skills) · [Trending](#trending) · ${groups.map(([g]) => `[${g}](#${anchor(g)})`).join(" · ")}
 
@@ -158,6 +158,8 @@ ${items
 
 | List | What is in it |
 | --- | --- |
+| [Awesome Claude Apps](https://github.com/flisk-sh/awesome-claude-apps) | Apps you open and use |
+| [Awesome Claude Agents](https://github.com/flisk-sh/awesome-claude-agents) | Workers that finish a job |
 | [Awesome MCP Servers](https://github.com/flisk-sh/awesome-mcp-servers) | Tools that Claude can use |
 | [DevEx Roadmap](https://roadmap.flisk.si) | Tools for developers, side by side |
 
@@ -167,11 +169,11 @@ A skill can tell Claude to run commands on your computer. Read its page before y
 
 ## Add a skill
 
-One small file, by pull request: **[add a skill](${ADD_URL})**. After it is merged, it is on [tools.flisk.si](https://tools.flisk.si/?kind=skill).
+One small file, by pull request: **[add a skill](${ADD_URL})**. After it is merged, it is on [skills.flisk.si](https://skills.flisk.si/).
 
 ## The website
 
-tools.flisk.si is built from this repository too. It also has an API (\`/api/tools?q=docker\`) and an MCP server (\`https://tools.flisk.si/mcp\`), both without a key. [DEPLOY.md](DEPLOY.md) has the details, [docs/usability.md](docs/usability.md) says how we test it, and [CONTRIBUTING.md](CONTRIBUTING.md) how to run it.
+skills.flisk.si is built from this repository too. For a program there is an API (\`https://tools.flisk.si/api/tools?q=review\`) and an MCP server (\`https://tools.flisk.si/mcp\`), both without a key. [DEPLOY.md](DEPLOY.md) has the details, [docs/usability.md](docs/usability.md) says how we test it, and [CONTRIBUTING.md](CONTRIBUTING.md) how to run it.
 
 [MIT](LICENSE)
 `;

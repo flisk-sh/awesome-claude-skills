@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { createApp } from "../src/app";
 import { ENTRIES } from "../src/catalog";
 import { FONTS_STYLESHEET } from "../src/pages";
-import { headersFile, staticFiles } from "../src/static-pages";
+import { headersFile } from "../src/static-pages";
 
 const URL_ = "https://tools.flisk.si/";
 const SHEET = "https://flisk.si/assets/fonts/flisk-sans.css?v=1";
@@ -70,18 +70,9 @@ test("the footer says Flisk Sans loads from GitHub, which receives the visitor's
 	expect(html).toMatch(/GitHub \(raw\.githubusercontent\.com\)[^.]*IP address/);
 });
 
-test("the static files and their _headers carry the same typeface and policy", async () => {
+test("the _headers of the files carry the same typeface and policy", () => {
 	const headers = headersFile();
 	expect(headers).toMatch(/style-src 'unsafe-inline' https:\/\/flisk\.si/);
 	expect(headers).toContain("font-src https://raw.githubusercontent.com");
 	expect(headers).not.toMatch(OLD_FONT);
-	let pages = 0;
-	for await (const [name, body] of staticFiles(URL_)) {
-		if (!name.endsWith(".html")) continue;
-		pages++;
-		const html = new TextDecoder().decode(body);
-		expect(html, name).toContain(`<link rel="stylesheet" href="${SHEET}">`);
-		expect(html, name).not.toMatch(OLD_FONT);
-	}
-	expect(pages).toBeGreaterThan(0);
 });

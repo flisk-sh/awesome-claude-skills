@@ -5,9 +5,9 @@ main = "src/worker.ts"
 compatibility_date = "2026-10-01"
 routes = [{ pattern = "tools.flisk.si", custom_domain = true }]
 
-# Pages that never depend on the query, written to public/ before every deploy (src/static-pages.ts). Cloudflare serves
-# them without running the Worker, so they cost none of the account's 100,000 free requests a day. Any other path falls
-# through to the Worker.
+# Files that never depend on the query, and the redirects of the old pages (src/redirects.ts), written to public/ before every
+# deploy. Cloudflare serves them without running the Worker, so they cost none of the account's 100,000 free requests a day.
+# Any other path falls through to the Worker: the API and the MCP server.
 # The catalog is built again first, so a merged listing is live with its own deploy: the commit that main makes to
 # src/catalog.generated.json is pushed with the workflow token, which starts no deploy.
 [build]

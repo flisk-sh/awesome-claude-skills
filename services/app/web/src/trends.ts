@@ -4,7 +4,7 @@
 // The file ranker.flisk.si/catalog.json redirects to. Ranker's own address answers 403 to a GitHub runner, which is
 // where this is read.
 export const CATALOG_URL =
-	"https://raw.githubusercontent.com/flisk-sh/ranker/catalog/catalog.json";
+	"https://raw.githubusercontent.com/flisk-sh/awesome-github-repos/catalog/catalog.json";
 
 /** A catalog older than this says nothing about "this week", so no number is shown. */
 const MAX_AGE_MS = 3 * 86_400_000;
