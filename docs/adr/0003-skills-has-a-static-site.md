@@ -13,11 +13,13 @@ Status: accepted, 2026-12-29
 3. **Each skill has a page at the path it had before**, `/listing/<id>`, with the line that adds it. An old link then needs only another host.
 4. **The stars of the week come from Ranker**, and a skill from a repository that Ranker blocks is not shown.
 5. **The API and the MCP server stay at tools.flisk.si/api and /mcp**, with tools and apps too. People have that address in their settings.
+6. **The Worker is on a route, `skills.flisk.si/*`, not on a custom domain.** The name has a DNS record from the time Skill News was there on GitHub Pages. Cloudflare refuses a custom domain on such a name, and nothing in our repositories may delete a DNS record (flisk-sh/secrets, ADR 0038).
 
 ## Alternatives
 
 - **Change the host of the app and remove the tools from it.** Less new code, but seven of its views would be empty.
 - **Move the MCP server to skills.flisk.si.** The old address would have to answer anyway.
+- **Delete the old DNS record, then use a custom domain.** Cleaner, but it is a step by hand in Cloudflare, and the site is down in between. It can still be done later.
 
 ## Consequences
 

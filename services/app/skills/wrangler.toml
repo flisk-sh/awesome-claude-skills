@@ -5,7 +5,9 @@ name = "flisk-skills-site"
 compatibility_date = "2026-11-09"
 workers_dev = false
 preview_urls = false
-routes = [{ pattern = "skills.flisk.si", custom_domain = true }]
+# A route, not a custom domain: skills.flisk.si still has the DNS record it had on GitHub Pages, and Cloudflare refuses a custom
+# domain on a name with such a record (code 100117). The Worker answers in front of it.
+routes = [{ pattern = "skills.flisk.si/*", zone_name = "flisk.si" }]
 
 [build]
 command = "bun ../web/scripts/skills-site.ts"
