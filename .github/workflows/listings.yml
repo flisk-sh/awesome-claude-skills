@@ -4,7 +4,7 @@ name: Listings
 
 on:
   pull_request:
-    paths: ["listings/**", "catalog/**"]
+    paths: ["listings/*.json", "catalog/**"] # listings/README.md is not a listing
   push:
     branches: [main]
     paths: ["listings/**", "catalog/**"]
