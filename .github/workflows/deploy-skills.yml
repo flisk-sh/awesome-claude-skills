@@ -1,0 +1,31 @@
+name: Deploy skills.flisk.si
+
+# The static site of the catalog (services/app/skills). The steps are shared: flisk-sh/.github deploy-worker.yml.
+# It uses the same token as deploy.yml, which flisk-sh/secrets makes and replaces.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "29 5 * * *" # the stars of the week, from Ranker
+  workflow_dispatch:
+  repository_dispatch:
+    types: [deploy-token-rotated]
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    uses: flisk-sh/.github/.github/workflows/deploy-worker.yml@8d7e828c5abf3dc327157db14339922a4044aca6 # main
+    with:
+      url: https://skills.flisk.si
+      directory: services/app/skills
+      database: false
+      test: bun test services/app/web/tests/skills-site.test.ts services/app/web/tests/readme.test.ts
+      checks: |
+        /robots.txt 200 Sitemap
+        /llms.txt 200 flisk-build
+        /skills.json 200 flisk-build
+    secrets:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

@@ -1,0 +1,19 @@
+# skills.flisk.si: static files made from the catalog (../web/scripts/skills-site.ts). There is no Worker script, so a visit
+# costs no Worker request. A merge to main deploys it (.github/workflows/deploy-skills.yml).
+# The API and the MCP server stay in ../web, at tools.flisk.si (docs/adr/0003).
+name = "flisk-skills-site"
+compatibility_date = "2026-11-09"
+workers_dev = false
+preview_urls = false
+routes = [{ pattern = "skills.flisk.si", custom_domain = true }]
+
+[build]
+command = "bun ../web/scripts/skills-site.ts"
+
+[assets]
+directory = "./dist"
+html_handling = "drop-trailing-slash"
+not_found_handling = "404-page"
+
+[observability]
+enabled = true

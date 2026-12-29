@@ -13,7 +13,7 @@ const RAW =
 	"https://raw.githubusercontent.com/flisk-sh/flisk-emoji/main/apps/small/";
 const ADD_URL = `${REPO}/blob/main/listings/README.md`;
 
-type Skill = Pick<
+export type Skill = Pick<
 	Entry,
 	"name" | "tagline" | "description" | "category" | "url" | "repo" | "author"
 >;
@@ -199,7 +199,7 @@ export function rankedFrom(catalog: unknown, repos: Set<string>): Ranked {
 
 const json = (path: string) =>
 	JSON.parse(readFileSync(join(root, path), "utf8"));
-export const readSkills = (): Skill[] =>
+export const readSkills = (): Entry[] =>
 	(json("services/app/web/src/catalog.generated.json") as Entry[]).filter(
 		(e) => e.kind === "skill",
 	);

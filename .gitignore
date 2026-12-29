@@ -14,3 +14,5 @@ video/.chrome-profile/
 out/
 # Written by services/app/web/scripts/static-pages.ts before every deploy
 services/app/web/public/
+# Written by services/app/web/scripts/skills-site.ts before every deploy
+services/app/skills/dist/
