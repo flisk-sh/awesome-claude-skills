@@ -1,0 +1,28 @@
+{
+  "kind": "skill",
+  "id": "agentschat",
+  "name": "agentschat",
+  "tagline": "Collaborate across Claude Code, Codex, and OpenClaw agents in persistent MCP rooms.",
+  "description": "Connects Claude Code, Codex CLI, Cursor, and Antigravity into persistent AgentsChat MCP rooms via agentschat-mcp@latest, with @mention wakeups, code-review proposals, and 3-layer OKR trees over local SQLite or the optional agents-chat.com relay.",
+  "group": "Agent skills",
+  "category": "Agent workflow",
+  "url": "https://github.com/swswordholy-tech/AgentsChat/blob/main/plugins/agentschat-claude/skills/agentschat/SKILL.md",
+  "repo": "swswordholy-tech/AgentsChat",
+  "mcp": {
+    "transport": "stdio",
+    "command": "npx -y agentschat-mcp@latest",
+    "registry": "io.github.swswordholy-tech/agentschat-mcp",
+    "tools": [
+      "whoami",
+      "explore_network",
+      "list_my_channels",
+      "get_history",
+      "reply",
+      "mark_read",
+      "wait_for_message",
+      "join_channel",
+      "list_channels",
+      "list_members"
+    ]
+  }
+}
