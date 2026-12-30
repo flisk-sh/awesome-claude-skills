@@ -39,3 +39,28 @@ for (const button of document.querySelectorAll('.copy')) {
     }
   });
 }
+
+// Three similar skills while the pointer or the keyboard rests on a card (docs/adr/0005). A card names them in data-similar;
+// the box is made from their own cards the first time somebody looks, so the page does not carry 800 boxes.
+for (const card of document.querySelectorAll('.card[data-similar]')) {
+  const make = () => {
+    if (card.querySelector('.sim')) return;
+    const box = document.createElement('div');
+    box.className = 'sim';
+    const head = document.createElement('p');
+    head.textContent = 'Similar';
+    box.append(head);
+    for (const id of card.dataset.similar.split(' ')) {
+      const other = document.getElementById(`s-${id}`);
+      if (!other) continue;
+      const a = other.querySelector('h3 a').cloneNode(true);
+      const text = document.createElement('span');
+      text.textContent = other.querySelector('p').textContent;
+      a.append(text);
+      box.append(a);
+    }
+    card.append(box);
+  };
+  card.addEventListener('pointerenter', make);
+  card.addEventListener('focusin', make);
+}

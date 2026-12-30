@@ -6,6 +6,7 @@ import { join } from "node:path";
 import type { Entry } from "../src/catalog";
 import { CATALOG_URL, type Trends, weeklyGains } from "../src/trends";
 import { about, addCommand, home, readSkills } from "./readme";
+import { similar } from "./similar";
 
 export const SITE_URL = "https://skills.flisk.si";
 const REPO = "https://github.com/flisk-sh/awesome-claude-skills";
@@ -84,11 +85,15 @@ const weekLink = (s: Skill) =>
 		? `<a href="${esc(s.page)}">+${s.week.toLocaleString("en-US")} stars this week</a>`
 		: "";
 
-const card = (s: Skill) =>
-	`<li class="card" data-week="${s.week}" data-search="${esc([s.name, about(s), s.category, home(s)].join(" ").toLowerCase())}">
+// Shown by site.js once site.css has a script: GitHub answers with the README of the skill's repository.
+const readmeButton = (s: Skill) =>
+	`<button type="button" class="readme" data-repo="${esc(home(s))}" data-name="${esc(s.name)}" hidden>README</button>`;
+
+const card = (s: Skill, others: string[] = []) =>
+	`<li class="card" id="s-${s.id}"${others.length ? ` data-similar="${others.join(" ")}"` : ""} data-week="${s.week}" data-search="${esc([s.name, about(s), s.category, home(s)].join(" ").toLowerCase())}">
 <h3><a href="/listing/${s.id}">${esc(s.name)}</a></h3>
 <p>${esc(about(s))}</p>
-<p class="facts"><span>${esc(home(s))}</span>${weekLink(s)}</p>
+<p class="facts"><span>${esc(home(s))}</span>${weekLink(s)}${readmeButton(s)}</p>
 </li>`;
 
 function shell(o: {
@@ -120,6 +125,7 @@ ${o.index === false ? '<meta name="robots" content="noindex">' : `<link rel="can
 <script src="https://flisk.si/assets/bar.js" data-product="${TITLE}" data-icon="/icon.svg" data-text="${LEDE}" defer></script>
 <script src="https://flisk.si/assets/footer.js" defer></script>
 <script src="/site.js" defer></script>
+<script src="/readme.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -141,6 +147,15 @@ const command = (s: Entry) => {
 export function homePage(skills: Skill[]): string {
 	const groups = groupsOf(skills);
 	const first = skills.find((s) => s.name === "flisk-build");
+	const alike = skills.map((s) => ({
+		id: s.id,
+		name: s.name,
+		text: about(s),
+		group: s.category,
+		stars: s.week,
+	}));
+	const like = similar(alike);
+	const others = new Map(alike.map((e) => [e.id, like(e).map((o) => o.id)]));
 	return shell({
 		title: `${TITLE}: teach Claude a job`,
 		about: aboutOf(skills.length),
@@ -165,7 +180,7 @@ ${groups
 			g,
 		) => `<section class="group" id="${g.id}"><h2>${esc(g.title)}</h2>${g.note ? `<p class="note">${esc(g.note)}</p>` : ""}
 <ol class="cards">
-${g.items.map(card).join("\n")}
+${g.items.map((s) => card(s, others.get(s.id))).join("\n")}
 </ol></section>`,
 	)
 	.join("\n")}
@@ -175,7 +190,7 @@ ${g.items.map(card).join("\n")}
 <h2>More lists</h2>
 <ul><li><a href="https://apps.flisk.si/">Awesome Claude Apps</a>: apps you open and use</li><li><a href="https://agents.flisk.si/">Awesome Claude Agents</a>: workers that finish a job</li><li><a href="https://mcps.flisk.si/">Awesome MCP Servers</a>: tools that Claude can use</li><li><a href="https://skill-news.flisk.si/">Skill News</a>: new skills every week, in Claude Code</li></ul>
 <p class="note">A skill can tell Claude to run commands on your computer. Read it before you add it. We list the skills of other people and do not check every change they make.</p>
-<p class="note">Stars belong to a skill's whole repository, and are counted by <a href="https://ranker.flisk.si/">Flisk Ranker</a>. For a program: <a href="/skills.json">skills.json</a>, or the MCP server at https://tools.flisk.si/mcp. The typeface, Flisk Sans, loads from GitHub (raw.githubusercontent.com), which receives your IP address.</p></section>`,
+<p class="note">Stars belong to a skill's whole repository, and are counted by <a href="https://ranker.flisk.si/">Flisk Ranker</a>. For a program: <a href="/skills.json">skills.json</a>, or the MCP server at https://tools.flisk.si/mcp. The typeface, Flisk Sans, loads from GitHub (raw.githubusercontent.com), which receives your IP address. A README that you open is asked from GitHub by your browser, and its pictures may load from the sites its author chose.</p></section>`,
 	});
 }
 
@@ -196,9 +211,9 @@ export function skillPage(s: Skill, skills: Skill[]): string {
 <p class="facts"><span>${esc(s.category)}</span><a href="https://github.com/${esc(from)}">${esc(from)}</a>${weekLink(s)}${s.license ? `<span>${esc(s.license)}</span>` : ""}</p></header>
 <section><h2>Add it to Claude Code</h2>
 ${line ? `<p>Paste this in a terminal, inside your project. It needs <a href="https://nodejs.org">Node.js</a>.</p>${line}` : "<p>Open the skill and follow the steps of its repository.</p>"}
-<p><a class="b" href="${esc(s.url)}">Read the skill</a></p>
+<p><a class="b" href="${esc(s.url)}">Read the skill</a> ${readmeButton(s)}</p>
 <p class="note">${s.author === "flisk-sh" ? "Made by Flisk." : "Made by people outside Flisk, and not reviewed by us."} A skill can tell Claude to run commands on your computer, so read it first.</p></section>
-${more.length ? `<section><h2>More: ${esc(s.category)}</h2><ol class="cards">\n${more.map(card).join("\n")}\n</ol></section>` : ""}`,
+${more.length ? `<section><h2>More: ${esc(s.category)}</h2><ol class="cards">\n${more.map((x) => card(x)).join("\n")}\n</ol></section>` : ""}`,
 	});
 }
 
@@ -255,7 +270,7 @@ export function siteFiles(skills: Skill[]): Map<string, string> {
 	files.set(
 		"_headers",
 		`/*
-  Content-Security-Policy: default-src 'none'; script-src 'self' https://flisk.si https://analytics.flisk.si; connect-src https://analytics.flisk.si; style-src 'self' 'unsafe-inline' https://flisk.si; font-src https://raw.githubusercontent.com; img-src 'self' https://flisk.si; base-uri 'none'; form-action 'none'; frame-ancestors 'self' https://analytics.flisk.si
+  Content-Security-Policy: default-src 'none'; script-src 'self' https://flisk.si https://analytics.flisk.si; connect-src https://analytics.flisk.si https://api.github.com; style-src 'self' 'unsafe-inline' https://flisk.si; font-src https://raw.githubusercontent.com; img-src 'self' https: data:; media-src https:; base-uri 'none'; form-action 'none'; frame-ancestors 'self' https://analytics.flisk.si
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Strict-Transport-Security: max-age=31536000; includeSubDomains
