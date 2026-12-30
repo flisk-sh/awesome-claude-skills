@@ -8,6 +8,7 @@ on:
   push:
     branches: [main]
     paths: ["listings/**", "catalog/**"]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -58,23 +59,22 @@ jobs:
 
   refresh:
     name: Refresh the catalog
-    if: github.event_name == 'push'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 35
+    concurrency: refresh-catalog # one at a time, and the latest one takes the latest main
     permissions:
       contents: write
+      actions: write # starts the required checks on the new commit, then the deploys
+      checks: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version: 1.4.3
-      - working-directory: services/app/web
-        run: bun install --ignore-scripts --frozen-lockfile && bun run catalog && bun run readme
-      - name: Commit the new catalog and README
-        run: |
-          git diff --quiet -- services/app/web/src/catalog.generated.json README.md && exit 0
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add services/app/web/src/catalog.generated.json README.md
-          git commit -m "chore(catalog): rebuild from listings"
-          git push
+      - run: bun install --ignore-scripts --frozen-lockfile
+        working-directory: services/app/web
+      - name: Put the new catalog and README on main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/push-refresh.sh
