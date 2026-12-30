@@ -7,7 +7,7 @@
 
 **Teach Claude a job. Paste one line and ask.**
 
-48 skills by [Flisk](https://flisk.si), then 354 from 38 other repositories.
+48 skills by [Flisk](https://flisk.si), then 356 from 40 other repositories.
 
 **[skills.flisk.si](https://skills.flisk.si/)**: search the list · **[Add a skill](https://github.com/flisk-sh/awesome-claude-skills/blob/main/listings/README.md)**
 
@@ -126,10 +126,11 @@ The repositories behind these skills that [Flisk Ranker](https://ranker.flisk.si
 ## Agent workflow
 
 <details>
-<summary><b>29 skills</b></summary>
+<summary><b>30 skills</b></summary>
 
 | Skill | What Claude learns | From |
 | --- | --- | --- |
+| **[agentschat](https://github.com/swswordholy-tech/AgentsChat/blob/main/plugins/agentschat-claude/skills/agentschat/SKILL.md)** | Collaborate across Claude Code, Codex, and OpenClaw agents in persistent MCP rooms. | [swswordholy-tech/AgentsChat](https://github.com/swswordholy-tech/AgentsChat) |
 | **[ask-matt](https://github.com/mattpocock/skills/blob/HEAD/skills/engineering/ask-matt/SKILL.md)** | Router: tells you which skill or flow to use, from idea to ship, for your situation. | [mattpocock/skills](https://github.com/mattpocock/skills) |
 | **[captain](https://github.com/garrytan/gstack/blob/HEAD/captain/SKILL.md)** | Run a crew of coding agents from one controller; workers report READY, only the controller merges. | [garrytan/gstack](https://github.com/garrytan/gstack) |
 | **[context-compression](https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering/blob/HEAD/skills/context-compression/SKILL.md)** | Compress long agent sessions with structured summaries that keep file trails. | [muratcankoylan/Agent-Skills-for-Context-Engineering](https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering) |
@@ -165,7 +166,7 @@ The repositories behind these skills that [Flisk Ranker](https://ranker.flisk.si
 ## Data and AI
 
 <details>
-<summary><b>29 skills</b></summary>
+<summary><b>30 skills</b></summary>
 
 | Skill | What Claude learns | From |
 | --- | --- | --- |
@@ -183,6 +184,7 @@ The repositories behind these skills that [Flisk Ranker](https://ranker.flisk.si
 | **[langchain-fundamentals](https://github.com/langchain-ai/langchain-skills/blob/HEAD/config/skills/langchain-fundamentals/SKILL.md)** | Build LangChain agents with create&#95;agent, tools and middleware. | [langchain-ai/langchain-skills](https://github.com/langchain-ai/langchain-skills) |
 | **[langgraph-human-in-the-loop](https://github.com/langchain-ai/langchain-skills/blob/HEAD/config/skills/langgraph-human-in-the-loop/SKILL.md)** | Pause a LangGraph run for human approval with interrupt and resume, and handle errors. | [langchain-ai/langchain-skills](https://github.com/langchain-ai/langchain-skills) |
 | **[llm-evaluation](https://github.com/wshobson/agents/blob/HEAD/plugins/llm-application-dev/skills/llm-evaluation/SKILL.md)** | Test LLM apps with metrics, human review and LLM-as-judge. | [wshobson/agents](https://github.com/wshobson/agents) |
+| **[martllm](https://github.com/AL-Global-Org/martllm-claude-plugin/blob/main/plugins/martllm/skills/martllm/SKILL.md)** | Make and edit pictures, videos, voice-overs, music and 3D from Claude, with the price shown before it runs. | [AL-Global-Org/martllm-claude-plugin](https://github.com/AL-Global-Org/martllm-claude-plugin) |
 | **[mcp-builder](https://github.com/anthropics/skills/blob/HEAD/skills/mcp-builder/SKILL.md)** | Build a good MCP server (Python or TypeScript) so an LLM can use an outside API through well-made tools. | [anthropics/skills](https://github.com/anthropics/skills) |
 | **[mcp-builder](https://github.com/microsoft/skills/blob/HEAD/.github/skills/mcp-builder/SKILL.md)** | Build good MCP servers that let LLMs use an external API through well-made tools. | [microsoft/skills](https://github.com/microsoft/skills) |
 | **[mcp-server-patterns](https://github.com/affaan-m/everything-claude-code/blob/HEAD/skills/mcp-server-patterns/SKILL.md)** | Build MCP servers with the TypeScript SDK: tools, resources, Zod, transports. | [affaan-m/everything-claude-code](https://github.com/affaan-m/everything-claude-code) |
