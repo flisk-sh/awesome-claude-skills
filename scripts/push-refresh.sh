@@ -22,7 +22,7 @@ checks_pass() {
       fi
       grep -qx success <<<"$results" || waiting=1
     done
-    [ "$waiting" = 0 ] && return 0
+    [[ "$waiting" == 0 ]] && return 0
     sleep "${PAUSE:-10}"
   done
   echo "::error::The required checks did not finish on $1."
