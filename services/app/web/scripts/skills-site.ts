@@ -126,7 +126,7 @@ ${o.index === false ? '<meta name="robots" content="noindex">' : `<link rel="can
 <script src="https://flisk.si/assets/footer.js" defer></script>
 <script src="/site.js" defer></script>
 <script src="/readme.js" defer></script>
-</head>
+${o.path === "/" ? '<script src="/rising.js" data-kind="agents/skills" defer></script>\n' : ""}</head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <main id="main">
@@ -270,7 +270,7 @@ export function siteFiles(skills: Skill[]): Map<string, string> {
 	files.set(
 		"_headers",
 		`/*
-  Content-Security-Policy: default-src 'none'; script-src 'self' https://flisk.si https://analytics.flisk.si; connect-src https://analytics.flisk.si https://api.github.com; style-src 'self' 'unsafe-inline' https://flisk.si; font-src https://raw.githubusercontent.com; img-src 'self' https: data:; media-src https:; base-uri 'none'; form-action 'none'; frame-ancestors 'self' https://analytics.flisk.si
+  Content-Security-Policy: default-src 'none'; script-src 'self' https://flisk.si https://analytics.flisk.si; connect-src https://analytics.flisk.si https://api.github.com https://ranker.flisk.si; style-src 'self' 'unsafe-inline' https://flisk.si; font-src https://raw.githubusercontent.com; img-src 'self' https: data:; media-src https:; base-uri 'none'; form-action 'none'; frame-ancestors 'self' https://analytics.flisk.si
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Strict-Transport-Security: max-age=31536000; includeSubDomains
