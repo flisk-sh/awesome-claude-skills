@@ -1,0 +1,11 @@
+{
+  "kind": "skill",
+  "id": "shipskeptic",
+  "name": "shipskeptic",
+  "tagline": "Review a GitHub repository before launch as a skeptical first-time visitor.",
+  "description": "Use it for pre-launch audits, README and onboarding reviews, trust checks, and evidence-based launch plans. It produces prioritized fixes grounded in repository evidence and can run a read-only Python preflight without modifying or publishing the reviewed repository.",
+  "group": "Agent skills",
+  "category": "Review",
+  "url": "https://github.com/forrestsweet/shipskeptic/blob/main/skills/shipskeptic/SKILL.md",
+  "repo": "forrestsweet/shipskeptic"
+}
