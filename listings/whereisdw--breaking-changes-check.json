@@ -1,0 +1,11 @@
+{
+  "kind": "skill",
+  "id": "breaking-changes-check",
+  "name": "breaking-changes-check",
+  "tagline": "Check official Claude Code breaking changes, removals, and changed defaults before upgrading.",
+  "description": "Claude uses this read-only skill before upgrading Claude Code or when behavior changes after an update. It fetches official release-note diffs refreshed every 6 hours from changes.json and latest.json, compares numeric version ranges against your installed version, and flags breaking changes, removals, and changed defaults with primary GitHub release links.",
+  "group": "Agent skills",
+  "category": "Agent workflow",
+  "url": "https://github.com/whereisdw/claude-code-breaking-changes/blob/main/skills/breaking-changes-check/SKILL.md",
+  "repo": "whereisdw/claude-code-breaking-changes"
+}
