@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { test } from 'node:test';
 import { md, render } from './build.mjs';
 import { KIND } from '../kind.mjs';
@@ -33,6 +36,20 @@ test('a wrong file is refused', () => {
   for (const w of wrong) assert.notDeepEqual(problemsOf('good', { ...good, ...w }), [], JSON.stringify(w));
   for (const id of ['../x', 'A', 'a b', '-a']) assert.notDeepEqual(problemsOf(id, good), [], id);
   for (const e of [null, [], 'x']) assert.equal(problemsOf('good', e).length, 1);
+});
+
+test('a list with logos refuses an entry without a real picture', () => {
+  const docs = pathToFileURL(`${mkdtempSync(join(tmpdir(), 'kit-'))}/`);
+  for (const d of ['entries/', 'logos/']) mkdirSync(new URL(d, docs));
+  writeFileSync(new URL('entries/good.json', docs), JSON.stringify(good));
+  const read = () => readEntries(new URL('entries/', docs), { logos: true });
+  assert.throws(read, /needs a logo/);
+  writeFileSync(new URL('logos/good.png', docs), '<svg onload="alert(1)"></svg>');
+  assert.throws(read, /needs a logo/);
+  writeFileSync(new URL('logos/good.png', docs), Buffer.from('89504e470d0a1a0a0000000d49484452', 'hex'));
+  assert.equal(read()[0].logo, 'good.png');
+  assert.match(render(read()), /<img src="docs\/logos\/good\.png"/);
+  assert.match(page(read()), /<img src="\/logos\/good\.png"/);
 });
 
 test('numbers come from Ranker, and what it blocks is left out', () => {
@@ -78,13 +95,13 @@ test('the numbers are read from the Ranker repository on GitHub, and a failed re
   await assert.rejects(loadCatalog(answer(false, 404)), /answered 404/);
 });
 
-test('the list starts with what rises, and only that has a place', () => {
+test('the list starts with what rises, and only that has a place', () => plain(() => {
   const e = (id, week) => ({ ...good, id, name: id, week, slug: id });
   assert.deepEqual(ranked([e('b'), e('c', 5), e('a'), e('d', 9)]).map((x) => x.id), ['d', 'c', 'a', 'b']);
   const html = page([e('b'), e('c', 5)]);
   assert.match(html, /id="c"[^>]*>\n<span class="n">1</);
   assert.match(html, /id="b"[^>]*>\n<span class="n"></);
-});
+}));
 
 test('an entry can have a button, such as Play', () => {
   const before = KIND.button;
@@ -159,11 +176,54 @@ test('the list sorts and filters like Ranker', () => {
   assert.ok(!html.includes('id="lang"'));
 });
 
-test('without numbers there is no control that would change nothing', () => {
+test('a list can have its own orders, toggles and a figure on each row', () => {
+  const before = { orders: KIND.orders, toggles: KIND.toggles, figure: KIND.figure };
+  Object.assign(KIND, {
+    orders: [{ id: 'value', label: 'Value', value: (e) => (e.id === 'b' ? 100 : 1) }],
+    toggles: [{ id: 'easy', label: 'No investor needed', title: 'Apply yourself', test: (e) => e.id === 'b' }],
+    figure: (e) => (e.id === 'b' ? ['$100', 'up to'] : null),
+  });
+  try {
+    const html = page([{ ...good, id: 'a' }, { ...good, id: 'b' }]);
+    assert.ok(html.indexOf('id="b"') < html.indexOf('id="a"'));
+    assert.match(html, /data-order="value" aria-pressed="true"/);
+    assert.match(html, /data-flag="easy"/);
+    assert.match(html, /data-easy="1" data-value="100"/);
+    assert.match(html, /<span class="g"><b>\$100<\/b><small>up to<\/small><\/span>/);
+    assert.ok(!html.includes('data-order="rising"'));
+  } finally {
+    for (const [key, value] of Object.entries(before)) if (value) KIND[key] = value; else delete KIND[key];
+  }
+});
+
+// For the tests of a list without its own orders, whatever this list has.
+const plain = (fn) => {
+  const { orders, toggles } = KIND;
+  delete KIND.orders;
+  delete KIND.toggles;
+  try { fn(); } finally {
+    if (orders) KIND.orders = orders;
+    if (toggles) KIND.toggles = toggles;
+  }
+};
+
+test('a list can have its own filters', () => {
+  const before = KIND.selects;
+  KIND.selects = [{ id: 'company', label: 'Company', of: (e) => (e.id === 'a' ? ['Acme', 'Bolt'] : ['Core']) }];
+  try {
+    const html = page([{ ...good, id: 'a' }, { ...good, id: 'b' }]);
+    assert.match(html, /<select data-own id="company" class="pill" aria-label="Company"><option value="">Company: any<\/option><option value="Acme">/);
+    assert.match(html, /data-company="Acme\|Bolt"/);
+  } finally {
+    if (before) KIND.selects = before; else delete KIND.selects;
+  }
+});
+
+test('without numbers there is no control that would change nothing', () => plain(() => {
   const html = page([good].map((e) => ({ ...e, id: 'good' })));
   for (const control of ['data-period', 'data-order="stars"', 'data-flag', 'id="stars"', 'id="lang"']) assert.ok(!html.includes(control), control);
   assert.ok(html.includes('data-order="name"'));
-});
+}));
 
 test('"Add yours" leads where the list says, and a list without a box above it shows none', () => {
   const html = page([{ ...good, id: 'good', week: 0 }]);

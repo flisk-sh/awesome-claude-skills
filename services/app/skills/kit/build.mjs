@@ -17,7 +17,7 @@ const code = (e) => (e.repo ? `[Code](https://github.com/${e.repo})` : '');
 
 const card = (e) => `<td width="50%" valign="top">
 
-### ${e.icon ? `<img src="${RAW}${e.icon}.svg" width="28" height="28" align="top" alt=""> ` : ''}[${md(e.name)}](${e.site})
+### ${e.icon ? `<img src="${RAW}${e.icon}.svg" width="28" height="28" align="top" alt=""> ` : e.logo ? `<img src="docs/logos/${e.logo}" width="28" height="28" align="top" alt=""> ` : ''}[${md(e.name)}](${e.site})
 
 ${md(e.text)}
 
@@ -57,9 +57,7 @@ ${groups.map((g) => `[${g.title}](#${anchor(g.title)})`).join(' · ')}
 
 ${KIND.about}
 
-The badges come from [Flisk Ranker](https://ranker.flisk.si) and are live: each shows the place of a project this week, by GitHub stars gained.
-
-${groups.map((g) => `## ${g.title}\n\n${g.about ? `${g.about}\n\n` : ''}${board(g.items)}`).join('\n\n')}
+${KIND.summary === undefined ? 'The badges come from [Flisk Ranker](https://ranker.flisk.si) and are live: each shows the place of a project this week, by GitHub stars gained.\n\n' : ''}${groups.map((g) => `## ${g.title}\n\n${g.about ? `${g.about}\n\n` : ''}${board(g.items)}`).join('\n\n')}
 
 ## More lists
 
