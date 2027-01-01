@@ -1,0 +1,8 @@
+/* What only the skills have: the line that adds a skill. The rest is the look of the lists, kit/site/look.css. */
+.cmd { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+.cmd code { flex: 1 1 320px; min-width: 0; padding: 12px 14px; color: var(--fg); background: var(--field); border: 1px solid var(--edge); border-radius: 10px; font: 13px/1.5 var(--mono); overflow-wrap: anywhere; }
+.copy { cursor: pointer; font: 13px var(--sans); }
+.one { max-width: 860px; display: flex; flex-direction: column; gap: 20px; padding-top: 14px; }
+.one .tags { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.start { margin-top: 14px; }
+@media (max-width: 640px) { .row .tags .pill { max-width: 100%; white-space: normal; overflow-wrap: anywhere; } }
