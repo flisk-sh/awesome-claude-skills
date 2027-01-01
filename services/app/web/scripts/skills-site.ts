@@ -1,22 +1,34 @@
 // Writes the files of skills.flisk.si to services/app/skills/dist/, from the skills in src/catalog.generated.json and the
-// numbers of Flisk Ranker (docs/adr/0003). Wrangler runs it before every deploy:
+// numbers of Flisk Ranker (docs/adr/0003). The list looks, sorts and filters as the other lists of Flisk do: it is made by
+// skills/kit/, a copy of the one in flisk-sh/listing-template (docs/adr/0007). Wrangler runs it before every deploy:
 //   bun scripts/skills-site.ts
 import { cpSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Entry } from "../src/catalog";
-import { CATALOG_URL, type Trends, weeklyGains } from "../src/trends";
 import { about, addCommand, home, readSkills } from "./readme";
-import { similar } from "./similar";
 
-export const SITE_URL = "https://skills.flisk.si";
-const REPO = "https://github.com/flisk-sh/awesome-claude-skills";
+// The kit is plain JavaScript, the same in every list. A name made here keeps the type check out of it.
+const skillsFile = (name: string) => import(`../../skills/${name}.mjs`);
+const { loadCatalog, withNumbers } = await skillsFile("kit/ranker");
+const { page, shell } = await skillsFile("kit/site");
+const { KIND, OURS } = await skillsFile("kind");
+
+export const SITE_URL: string = KIND.site;
+const REPO = `https://github.com/${KIND.repo}`;
 const ICON =
 	"https://raw.githubusercontent.com/flisk-sh/flisk-emoji/main/apps/small/flisk-tools.svg";
-const TITLE = "Awesome Claude Skills";
-const LEDE = "Teach Claude a job. Paste one line and ask.";
-const ADD_URL = `${REPO}/blob/main/listings/README.md`;
+const TITLE: string = KIND.title;
 
-type Skill = Entry & { week: number; page?: string };
+/** A skill with Ranker's numbers of its repository. A number that Ranker did not give is missing. */
+type Skill = Entry & {
+	slug?: string;
+	day?: number;
+	week?: number;
+	month?: number;
+	year?: number;
+	language?: string;
+	verified?: boolean;
+};
 
 const esc = (s: unknown) =>
 	String(s)
@@ -26,179 +38,86 @@ const esc = (s: unknown) =>
 		.replace(/"/g, "&quot;");
 const byName = (a: Entry, b: Entry) => a.name.localeCompare(b.name, "en");
 const aboutOf = (n: number) =>
-	`${LEDE} ${n} skills to choose from, each with the line that adds it to Claude Code.`;
+	`${KIND.headline} ${KIND.lede} ${n} skills to choose from, each with the line that adds it to Claude Code.`;
 
-/** The repositories that Ranker blocks, in lower case. */
-export function blockedIn(catalog: unknown): Set<string> {
-	const c = catalog as {
-		version?: number;
-		items?: { repo?: string; state?: string }[];
-	} | null;
-	if (c?.version !== 1 || !Array.isArray(c.items))
-		throw new Error("not a catalog this code knows");
-	return new Set(
-		c.items
-			.filter((i) => i.state === "blocked")
-			.map((i) => String(i.repo).toLowerCase()),
-	);
-}
-
-/** The skills to show. One from a repository that Ranker blocks is left out. */
+/** The skills to show, each with its numbers. One from a repository that Ranker blocks is left out. */
 export const shown = (
 	skills: Entry[],
-	blocked: Set<string>,
-	trend?: Trends,
+	catalog: Map<string, object> = new Map(),
 ): Skill[] =>
-	skills
-		.filter((s) => !blocked.has(home(s).toLowerCase()))
-		.map((s) => {
-			const t = trend?.(home(s));
-			return { ...s, week: t?.gain ?? 0, page: t?.page };
-		})
-		.sort(byName);
+	(
+		withNumbers(
+			skills.map((s) => ({ ...s, repo: home(s) })),
+			catalog,
+		) as Skill[]
+	).sort(byName);
+
+const groupOf = (s: Skill): string =>
+	s.author === "flisk-sh" ? OURS : s.category;
 
 /** Our own first, then the kinds of work. */
 export function groupsOf(skills: Skill[]) {
-	const ours = skills.filter((s) => s.author === "flisk-sh");
-	const rest = skills.filter((s) => s.author !== "flisk-sh");
-	const names = [...new Set(rest.map((s) => s.category))].sort((a, b) =>
-		a.localeCompare(b, "en"),
-	);
-	return [
-		{
-			title: "Flisk skills",
-			id: "flisk-skills",
-			note: "Made by us. Most of them build, run and deploy apps.",
-			items: ours,
-		},
-		...names.map((n) => ({
-			title: n,
-			id: n.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
-			note: "",
-			items: rest.filter((s) => s.category === n),
-		})),
-	].filter((g) => g.items.length);
+	return (KIND.groups as { title: string }[])
+		.map(({ title }) => ({
+			title,
+			items: skills.filter((s) => groupOf(s) === title),
+		}))
+		.filter((g) => g.items.length);
 }
+
+/** What the kit draws a row from. The name of a skill leads to its own page here. */
+const rowOf = (s: Skill) => ({
+	id: s.id,
+	name: s.name,
+	text: about(s),
+	site: `/listing/${s.id}`,
+	repo: home(s),
+	group: groupOf(s),
+	stars: s.stars,
+	slug: s.slug,
+	day: s.day,
+	week: s.week,
+	month: s.month,
+	year: s.year,
+	language: s.language,
+	verified: s.verified,
+});
 
 const weekLink = (s: Skill) =>
-	s.week && s.page
-		? `<a href="${esc(s.page)}">+${s.week.toLocaleString("en-US")} stars this week</a>`
+	s.week && s.slug
+		? `<a class="pill" href="https://ranker.flisk.si/p/${esc(s.slug)}">+${s.week.toLocaleString("en-US")} stars this week</a>`
 		: "";
 
-// Shown by site.js once site.css has a script: GitHub answers with the README of the skill's repository.
+// Shown by readme.js: GitHub answers with the README of the skill's repository.
 const readmeButton = (s: Skill) =>
-	`<button type="button" class="readme" data-repo="${esc(home(s))}" data-name="${esc(s.name)}" hidden>README</button>`;
+	`<button type="button" class="pill readme" data-repo="${esc(home(s))}" data-name="${esc(s.name)}" hidden>README</button>`;
 
-const card = (s: Skill, others: string[] = []) =>
-	`<li class="card" id="s-${s.id}"${others.length ? ` data-similar="${others.join(" ")}"` : ""} data-week="${s.week}" data-search="${esc([s.name, about(s), s.category, home(s)].join(" ").toLowerCase())}">
-<h3><a href="/listing/${s.id}">${esc(s.name)}</a></h3>
-<p>${esc(about(s))}</p>
-<p class="facts"><span>${esc(home(s))}</span>${weekLink(s)}${readmeButton(s)}</p>
-</li>`;
-
-function shell(o: {
-	title: string;
-	about: string;
-	path: string;
-	index?: boolean;
-	data?: object;
-	body: string;
-}): string {
-	const url = `${SITE_URL}${o.path}`;
-	const short = o.about.length > 160 ? `${o.about.slice(0, 157)}...` : o.about;
-	return `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(o.title)}</title>
-<meta name="description" content="${esc(short)}">
-${o.index === false ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${url}">`}
-<meta property="og:type" content="website">
-<meta property="og:title" content="${esc(o.title)}">
-<meta property="og:description" content="${esc(short)}">
-<meta property="og:url" content="${url}">
-<link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="https://flisk.si/assets/fonts/flisk-sans.css?v=2">
-<link rel="stylesheet" href="/site.css" data-flisk-bar-font>${o.data ? `\n<script type="application/ld+json">${JSON.stringify(o.data).replace(/</g, "\\u003c")}</script>` : ""}
-<script defer data-domain="skills.flisk.si" src="https://analytics.flisk.si/a.js"></script>
-<script src="https://flisk.si/assets/bar.js" data-product="${TITLE}" data-icon="/icon.svg" data-text="${LEDE}" defer></script>
-<script src="https://flisk.si/assets/footer.js" defer></script>
-<script src="/site.js" defer></script>
-<script src="/readme.js" defer></script>
-${o.path === "/" ? '<script src="/rising.js" data-kind="agents/skills" defer></script>\n' : ""}</head>
-<body>
-<a class="skip" href="#main">Skip to content</a>
-<main id="main">
-${o.body}
-</main>
-</body>
-</html>
-`;
-}
+const OWN_HEAD =
+	'\n<link rel="stylesheet" href="/skill.css">\n<script src="/copy.js" defer></script>';
 
 const command = (s: Entry) => {
 	const line = addCommand(s);
 	return line
-		? `<div class="cmd"><code>${esc(line)}</code><button class="copy" type="button" hidden>Copy</button></div>`
+		? `<div class="cmd"><code>${esc(line)}</code><button class="btn copy" type="button" hidden>Copy</button></div>`
 		: "";
 };
 
 export function homePage(skills: Skill[]): string {
-	const groups = groupsOf(skills);
 	const first = skills.find((s) => s.name === "flisk-build");
-	const alike = skills.map((s) => ({
-		id: s.id,
-		name: s.name,
-		text: about(s),
-		group: s.category,
-		stars: s.week,
-	}));
-	const like = similar(alike);
-	const others = new Map(alike.map((e) => [e.id, like(e).map((o) => o.id)]));
-	return shell({
-		title: `${TITLE}: teach Claude a job`,
-		about: aboutOf(skills.length),
-		path: "/",
-		data: {
-			"@context": "https://schema.org",
-			"@type": "ItemList",
-			name: TITLE,
-			numberOfItems: skills.length,
-		},
-		body: `<header class="top"><h1>${TITLE}</h1>
-<p class="lede">${LEDE} A skill is a page of instructions, and Claude reads it when your question needs it.</p>
-<form class="find" role="search"><label class="hidden" for="q">Search the list</label><input id="q" type="search" autofocus placeholder="Search ${skills.length} skills" autocomplete="off">
-<label class="sort"><input id="rising" type="checkbox"> Most stars this week first</label></form>
-<p id="count" role="status" class="note"></p>
-<ul class="jump">${groups.map((g) => `<li><a href="#${g.id}">${esc(g.title)}</a></li>`).join("")}</ul></header>
-${first ? `<section><h2>Start here</h2><p>Paste this in a terminal, inside your project. Then ask Claude Code: <em>"Build me a shop."</em></p>${command(first)}</section>` : ""}
-<ol class="cards" id="ranked" hidden></ol>
-${groups
-	.map(
-		(
-			g,
-		) => `<section class="group" id="${g.id}"><h2>${esc(g.title)}</h2>${g.note ? `<p class="note">${esc(g.note)}</p>` : ""}
-<ol class="cards">
-${g.items.map((s) => card(s, others.get(s.id))).join("\n")}
-</ol></section>`,
-	)
-	.join("\n")}
-<section class="end"><h2>Add a skill</h2>
-<p>One small file on GitHub. After we merge it, it is on this page.</p>
-<p><a class="b" href="${ADD_URL}">Add a skill</a></p>
-<h2>More lists</h2>
-<ul><li><a href="https://apps.flisk.si/">Awesome Claude Apps</a>: apps you open and use</li><li><a href="https://agents.flisk.si/">Awesome Claude Agents</a>: workers that finish a job</li><li><a href="https://mcps.flisk.si/">Awesome MCP Servers</a>: tools that Claude can use</li><li><a href="https://skill-news.flisk.si/">Skill News</a>: new skills every week, in Claude Code</li></ul>
-<p class="note">A skill can tell Claude to run commands on your computer. Read it before you add it. We list the skills of other people and do not check every change they make.</p>
-<p class="note">Stars belong to a skill's whole repository, and are counted by <a href="https://ranker.flisk.si/">Flisk Ranker</a>. For a program: <a href="/skills.json">skills.json</a>, or the MCP server at https://tools.flisk.si/mcp. The typeface, Flisk Sans, loads from GitHub (raw.githubusercontent.com), which receives your IP address. A README that you open is asked from GitHub by your browser, and its pictures may load from the sites its author chose.</p></section>`,
-	});
+	const start = first
+		? `<section class="box start"><h2 class="lbl">Start here</h2><p>Paste this in a terminal, inside your project. Then ask Claude Code: <em>"Build me a shop."</em></p>${command(first)}</section>\n`
+		: "";
+	const html: string = page(skills.map(rowOf));
+	return html
+		.replace('<div class="cols">', () => `${start}<div class="cols">`)
+		.replace("</head>", () => `${OWN_HEAD.slice(1)}\n</head>`);
 }
 
 export function skillPage(s: Skill, skills: Skill[]): string {
 	const from = home(s);
 	const more = skills
 		.filter((x) => x.id !== s.id && x.category === s.category)
-		.sort((a, b) => b.week - a.week || byName(a, b))
+		.sort((a, b) => (b.week ?? 0) - (a.week ?? 0) || byName(a, b))
 		.slice(0, 6);
 	const line = command(s);
 	const text = about(s);
@@ -206,17 +125,19 @@ export function skillPage(s: Skill, skills: Skill[]): string {
 		title: `${s.name}: a Claude skill by ${s.author ?? from}`,
 		about: text,
 		path: `/listing/${s.id}`,
-		body: `<p class="back"><a href="/">All skills</a></p>
-<header class="top"><h1>${esc(s.name)}</h1><p class="lede">${esc(text)}</p>${s.description !== text ? `<p>${esc(s.description)}</p>` : ""}
-<p class="facts"><span>${esc(s.category)}</span><a href="https://github.com/${esc(from)}">${esc(from)}</a>${weekLink(s)}${s.license ? `<span>${esc(s.license)}</span>` : ""}</p></header>
-<section><h2>Add it to Claude Code</h2>
+		facts: OWN_HEAD,
+		body: `<div class="one">
+<header class="hero"><div class="t"><p class="lbl"><a href="/">All skills</a> &middot; ${esc(s.category)}</p><h1>${esc(s.name)}</h1><p class="sub">${esc(text)}</p></div></header>
+${s.description !== text ? `<p>${esc(s.description)}</p>` : ""}
+<div class="tags"><a class="pill" href="https://github.com/${esc(from)}">${esc(from)}</a>${s.stars ? `<span class="pill">&#9733; ${s.stars.toLocaleString("en-US")}</span>` : ""}${weekLink(s)}${s.license ? `<span class="pill">${esc(s.license)}</span>` : ""}</div>
+<section class="box"><h2 class="lbl">Add it to Claude Code</h2>
 ${line ? `<p>Paste this in a terminal, inside your project. It needs <a href="https://nodejs.org">Node.js</a>.</p>${line}` : "<p>Open the skill and follow the steps of its repository.</p>"}
-<p><a class="b" href="${esc(s.url)}">Read the skill</a> ${readmeButton(s)}</p>
+<div class="acts"><a class="btn p" href="${esc(s.url)}">Read the skill</a> ${readmeButton(s)}</div>
 <p class="note">${s.author === "flisk-sh" ? "Made by Flisk." : "Made by people outside Flisk, and not reviewed by us."} A skill can tell Claude to run commands on your computer, so read it first.</p></section>
-${more.length ? `<section><h2>More: ${esc(s.category)}</h2><ol class="cards">\n${more.map((x) => card(x)).join("\n")}\n</ol></section>` : ""}`,
+${more.length ? `<section class="box"><h2 class="lbl">More: ${esc(s.category)}</h2><ul>${more.map((x) => `<li><a href="/listing/${x.id}">${esc(x.name)}</a> ${esc(about(x))}</li>`).join("")}</ul></section>` : ""}
+</div>`,
 	});
 }
-
 /** File name -> its text. */
 export function siteFiles(skills: Skill[]): Map<string, string> {
 	const files = new Map<string, string>();
@@ -228,9 +149,8 @@ export function siteFiles(skills: Skill[]): Map<string, string> {
 		shell({
 			title: `Page not found: ${TITLE}`,
 			about: "There is no page at this address.",
-			path: "/",
 			index: false,
-			body: '<header class="top"><h1>No page here</h1><p class="lede">The address may be old or mistyped.</p><p><a class="b" href="/">See the skills</a></p></header>',
+			body: '<header class="hero"><div class="t"><h1>No page here</h1><p class="sub">The address may be old or mistyped.</p><p class="acts"><a class="btn p" href="/">See the skills</a></p></div></header>',
 		}),
 	);
 	files.set(
@@ -244,7 +164,7 @@ export function siteFiles(skills: Skill[]): Map<string, string> {
 				url: s.url,
 				repo: home(s),
 				add: addCommand(s),
-				week: s.week,
+				week: s.week ?? 0,
 			})),
 		}),
 	);
@@ -270,7 +190,7 @@ export function siteFiles(skills: Skill[]): Map<string, string> {
 	files.set(
 		"_headers",
 		`/*
-  Content-Security-Policy: default-src 'none'; script-src 'self' https://flisk.si https://analytics.flisk.si; connect-src https://analytics.flisk.si https://api.github.com https://ranker.flisk.si; style-src 'self' 'unsafe-inline' https://flisk.si; font-src https://raw.githubusercontent.com; img-src 'self' https: data:; media-src https:; base-uri 'none'; form-action 'none'; frame-ancestors 'self' https://analytics.flisk.si
+  Content-Security-Policy: default-src 'none'; script-src 'self' https://flisk.si https://analytics.flisk.si; connect-src https://analytics.flisk.si https://api.github.com https://ranker.flisk.si; style-src 'self' 'unsafe-inline' https://flisk.si; font-src 'self' https://raw.githubusercontent.com; img-src 'self' https: data:; media-src https:; base-uri 'none'; form-action 'none'; frame-ancestors 'self' https://analytics.flisk.si
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Strict-Transport-Security: max-age=31536000; includeSubDomains
@@ -293,21 +213,16 @@ const get = async (url: string) => {
 
 if (import.meta.main) {
 	const [catalog, icon] = await Promise.all([
-		get(CATALOG_URL).then((r) => r.json()),
+		loadCatalog(),
 		get(ICON).then((r) => r.text()),
 	]);
-	let trend: Trends | undefined;
-	try {
-		trend = weeklyGains(catalog, Date.now());
-	} catch {
-		console.log("Ranker's numbers are too old: the site shows none");
-	}
-	const files = siteFiles(shown(readSkills(), blockedIn(catalog), trend));
+	const files = siteFiles(shown(readSkills(), catalog));
 	files.set("icon.svg", icon);
 	const root = join(import.meta.dir, "../../skills");
 	const dist = join(root, "dist");
 	rmSync(dist, { recursive: true, force: true });
 	mkdirSync(join(dist, "listing"), { recursive: true });
+	cpSync(join(root, "kit/site"), dist, { recursive: true });
 	cpSync(join(root, "site"), dist, { recursive: true });
 	for (const [name, body] of files) writeFileSync(join(dist, name), body);
 	console.log(`services/app/skills/dist: ${files.size} files`);

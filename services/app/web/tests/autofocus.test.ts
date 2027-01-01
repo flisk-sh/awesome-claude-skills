@@ -7,8 +7,7 @@ import { createApp } from "../src/app";
 const focused = (html: string) => html.match(/<[^>]*\sautofocus[\s>]/g) ?? [];
 
 test("the search box of the list has the cursor when the page opens", () => {
-	const html =
-		siteFiles(shown(readSkills(), new Set())).get("index.html") ?? "";
+	const html = siteFiles(shown(readSkills())).get("index.html") ?? "";
 	expect(focused(html)).toHaveLength(1);
 	expect(html).toContain('<input id="q" type="search" autofocus ');
 });
