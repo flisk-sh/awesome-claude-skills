@@ -1,0 +1,11 @@
+{
+  "kind": "skill",
+  "id": "readable-markdown",
+  "name": "readable-markdown",
+  "tagline": "Restyles long Markdown with headings, short paragraphs, lists, and a TL;DR, and keeps every word.",
+  "description": "Use when a coding agent writes a long Markdown file a person will read. It changes the shape of the text, and a script checks that every word is kept.",
+  "group": "Agent skills",
+  "category": "Docs and writing",
+  "url": "https://github.com/Chiadok/eazyreader/blob/main/skills/readable-markdown/SKILL.md",
+  "repo": "Chiadok/eazyreader"
+}
